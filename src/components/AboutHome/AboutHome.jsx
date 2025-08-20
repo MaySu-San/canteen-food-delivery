@@ -30,7 +30,7 @@ const AboutHome = () => {
                 Exquisite flavors
               </span>
               <br />
-              <span className=" inline-block mt-2 sm:mt-4 text-2xl sm:text-3xl md:text-4xl opacity-90 font-light">
+              <span className=" font-[PlayFair_Display] inline-block mt-2 sm:mt-4 text-2xl sm:text-3xl md:text-4xl opacity-90 font-light">
                 Where taste pops &amp; Memories Bloom
               </span>
             </h2>

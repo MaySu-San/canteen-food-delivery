@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { FaArrowRight, FaCheckCircle, FaEye, FaEyeSlash, FaLock, FaUser, FaUserPlus } from 'react-icons/fa'
 import { iconClass, inputBase } from '../../assets/dummydata';
+import axios from "axios";
 import { Link } from 'react-router-dom';
+const url='http://localhost:4000';
 
 const Login = ({onLoginSuccess,onClose}) => {
-    const [showToast, setShowToast]= useState(false);
+    const [showToast, setShowToast]= useState({visible:false, message:'', isError:false});
     const [showPassword, setShowPassword] = useState(false);
-    const [FormData, setFormData] = useState({
-        username: '',
+    const [formData, setFormData] = useState({
+        // username:'',
+        email: '',
         password: '',
         rememberMe: false
     });
@@ -17,38 +20,82 @@ const Login = ({onLoginSuccess,onClose}) => {
             setFormData(JSON.parse(stored));
         }
     }, []);
-    const handleSubmit=e=>{
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        FormData.rememberMe ? localStorage.setItem('loginData', JSON.stringify(FormData)) : localStorage.removeItem('loginData');
-        setShowToast(true);
-        setTimeout(() => {
-            setShowToast(false);
-            onClose();
-        }, 3000);
-        onLoginSuccess();
-    }
+      
+        try {
+          const res = await axios.post(`${url}/api/user/login`, {
+            email: formData.email,
+            password: formData.password,
+          });
+      
+          console.log("Axios Res:", res);
+      
+          if (res.status === 200 && res.data.success && res.data.token) {
+            localStorage.setItem("authToken", res.data.token);
+      
+            // REMEMBER ME ✅ fixed ternary syntax
+            // if (formData.rememberMe) {
+            //   localStorage.setItem("loginData", JSON.stringify(formData));
+            // } else {
+            //   localStorage.removeItem("loginData");
+            // }
+            formData.rememberMe ? localStorage.setItem('loginData',JSON.stringify(formData)):localStorage.removeItem('loginData');
+      
+            setShowToast({
+              visible: true,
+              message: "Login Successful!",
+              isError: false,
+            });
+      
+            setTimeout(() => {
+              setShowToast({ visible: false, message: "", isError: false });
+              onLoginSuccess(res.data.token);
+            }, 1500);
+          } else {
+            console.warn("Unexpected Err:", res.data);
+            throw new Error(res.data.message || "Login Failed");
+          }
+        } catch (err) {
+          console.error("Axios error:", err);
+      
+          if (err.response) {
+            console.error("Server res:", err.response.status, err.response.data);
+          }
+      
+          const msg =
+            err.response?.data?.message || err.message || "Login Failed";
+      
+          setShowToast({ visible: true, message: msg, isError: true });
+      
+          setTimeout(() => {
+            setShowToast({ visible: false, message: "", isError: false });
+          }, 2000);
+        }
+      };
+      
     const handleChange=({target:{name, value, type, checked}}) => 
         setFormData(prev =>({...prev,[name]: type === 'checkbox' ? checked : value}));
     const toggleShowPassword = () => setShowPassword(prev => !prev);
     
   return (
     <div className=' space-y-6 relative'>
-        <div className={`fixed top-4 z-50 transition-all duration-300 ${showToast?'translate-y-0 opacity-100': '-translate-y-20 opacity-0'}`}>
-            <div className=' bg-gray-600 text-white px-4 py-3 rounded-md shadow-lg flex items-center gap-2 text-sm'>
+        <div className={`fixed top-4 z-50 transition-all duration-300 ${showToast.visible ? 'translate-y-0 opacity-100': '-translate-y-20 opacity-0'}`}>
+            <div className=' bg-green-600 text-white px-4 py-3 rounded-md shadow-lg flex items-center gap-2 text-sm'>
                 <FaCheckCircle className=' flex-shrink-0'/>
-                <span>Login Successfully</span>
+                <span>{showToast.message}</span>
             </div>
         </div>
         <form onSubmit={handleSubmit} className=' space-y-6'>
             <div className=' relative'>
                 <FaUser className={iconClass}/>
-                <input type="text" name='username' placeholder='Username'
-                 value={FormData.username} onChange={handleChange} className={`${inputBase} pl-10 pr-4 py-3`}/>
+                <input type="email" name='email' placeholder='Email'
+                 value={formData.email} onChange={handleChange} className={`${inputBase} pl-10 pr-4 py-3`}/>
             </div>
             <div className=' relative'>
                 <FaLock className={iconClass}/>
                 <input type={showPassword ? 'text' : 'password'} name='password' placeholder='Password'
-                 value={FormData.password} onChange={handleChange} className={`${inputBase} pl-10 pr-4 py-3`}/>
+                 value={formData.password} onChange={handleChange} className={`${inputBase} pl-10 pr-10 py-3`}/>
             </div>
             <button type='button' onClick={toggleShowPassword} className=' absolute right-3 top-1/2 transform -translate-y-1/2 text-yellow-400'>
             {showPassword?<FaEyeSlash/>:<FaEye/>}
@@ -57,7 +104,7 @@ const Login = ({onLoginSuccess,onClose}) => {
 
             <div className=' flex items-center'>
                 <label className=" flex items-center">
-                    <input type="checkbox" name='rememberMe' checked={FormData.rememberMe} onChange={handleChange}
+                    <input type="checkbox" name='rememberMe' checked={formData.rememberMe} onChange={handleChange}
                     className=' form-checkbox h-5 w-5 ring-emerald-600 bg-[#2D1B0E] border-yellow-400 rounded focus:ring-yellow-600' />
                     <span className=' ml-2 text-yellow-100'>Remember Me</span>
                 </label>

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { FaArrowLeft, FaCheckCircle, FaEye, FaEyeSlash } from 'react-icons/fa';
+import axios from "axios";
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
+
+const url='http://localhost:4000';
 const AwesomeToast = ({ message, icon }) => (
     <div className=' animate-slide-in fixed bottom-6 right-6 flex items-center bg-gradient-to-br from-yellow-500 to-yellow-600 px-6
     py-4 rounded-lg shadow-lg border-2 border-yellow-300/20'>
@@ -10,7 +13,7 @@ const AwesomeToast = ({ message, icon }) => (
     </div>
 )
 const SignUp = () => {
-        const [showToast, setShowToast]= useState(false);
+        const [showToast, setShowToast]= useState({visible:false, message:'', icon:null});
         const [showPassword, setShowPassword] = useState(false);
         const [FormData, setFormData] = useState({
             username: '',
@@ -21,22 +24,54 @@ const SignUp = () => {
         const navigate=useNavigate();
         // For Toast
         useEffect(() => {
-            if (showToast) {
+            if (showToast.visible && showToast.message === 'Sign Up Successful!') {
               const timer = setTimeout(() => {
-                setShowToast(false);
+                setShowToast({ visible: true, message: '', icon: null });
                 navigate('/login');
-              },2000);
-              return () => clearTimeout(timer);
+              }, 2000);
+          
+              return () => clearTimeout(timer); // cleanup
             }
-        },[showToast, navigate]);
+          }, [showToast, navigate]);
+          
         const toggleShowPassword = () => setShowPassword(prev => !prev);
         const handleChange=e=>setFormData({...FormData,[e.target.name]:e.target.value});
-        const handleSubmit=e=>{
+        const handleSubmit = async (e) => {
             e.preventDefault();
-            console.log("SignUp Data:", FormData);
-            setShowToast(true);
-        }
-
+            console.log("Sign up fired:", FormData);
+          
+            try {
+              const res = await axios.post(`${url}/api/user/register`, FormData);
+          
+              console.log("Register Response:", res.data);
+          
+              if (res.data.success && res.data.token) {
+                localStorage.setItem("authToken", res.data.token);
+          
+                setShowToast({
+                  visible: true,
+                  message: "Sign up Successful!",
+                  icon: <FaCheckCircle />,
+                });
+          
+                return; // exit after success
+              }
+          
+              throw new Error(res.data.message || "Registration failed");
+            } catch (err) {
+              console.error("Registration Error", err);
+          
+              const msg =
+                err.response?.data?.message || err.message || "Registration failed";
+          
+              setShowToast({
+                visible: false,
+                message: msg,
+                icon: <FaCheckCircle />
+              });
+            }
+          };
+          
 
 
   return (

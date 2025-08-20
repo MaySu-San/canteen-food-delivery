@@ -48,7 +48,7 @@ export const styles = {
     inputField: "w-full bg-[#3a2b2b]/50 border border-yellow-500/20 rounded-xl px-4 py-3 sm:px-5 sm:py-4 focus:outline-none focus:border-yellow-400 text-yellow-100",
     gridTwoCols: "grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6",
     relativeInput: "relative",
-    rupeeIcon: "absolute left-4 top-1/2 -translate-y-1/2 text-yellow-500 text-lg sm:text-xl",
+    mmkIcon: "absolute left-4 top-1/2 -translate-y-1/2 text-yellow-500 text-lg sm:text-xl",
     actionBtn: "w-full bg-gradient-to-r from-yellow-600 to-yellow-700 text-white px-6 sm:px-8 py-4 sm:py-5 rounded-2xl font-bold text-base sm:text-lg transition-all hover:shadow-2xl hover:shadow-yellow-500/30 hover:scale-[1.02] active:scale-95 mt-6",
 
     // AdminNavbar styles

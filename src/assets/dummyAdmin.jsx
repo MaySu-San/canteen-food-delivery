@@ -83,30 +83,7 @@ const statusStyles = {
     }
 };
 
-const getPaymentMethodDetails = (method) => {
-    switch (method.toLowerCase()) {
-        case 'cod':
-            return {
-                label: 'COD',
-                class: 'bg-yellow-600/30 text-yellow-300 border-yellow-500/50'
-            };
-        case 'card':
-            return {
-                label: 'Credit/Debit Card',
-                class: 'bg-blue-600/30 text-blue-300 border-blue-500/50'
-            };
-        case 'upi':
-            return {
-                label: 'UPI Payment',
-                class: 'bg-purple-600/30 text-purple-300 border-purple-500/50'
-            };
-        default:
-            return {
-                label: 'Online',
-                class: 'bg-amber-600/30 text-amber-400 border-amber-500/50'
-            };
-    }
-};
+
 
 <tr>
     <th className="p-4 text-left text-yellow-400">Order ID</th>

@@ -7,6 +7,9 @@ import Cart from './pages/Cart/Cart'
 import AboutPage from './pages/AboutPage/AboutPage'
 import SignUp from './components/SignUp/SignUp'
 import PrivateRoute from './components/PrivateRoute/PrivateRoute'
+import VerifyPaymentPage from './pages/VerifyPaymentPage/VerifyPaymentPage'
+import CheckoutPage from './pages/CheckoutPage/CheckoutPage'
+import MyOrderPage from './pages/MyOrderPage/MyOrderPage'
 
 export const App = () => {
   return (
@@ -19,13 +22,18 @@ export const App = () => {
 
         <Route path='/login' element={<Home />} />
         <Route path='/signup'  element={<SignUp />}/>
+        {/* payment verificaion */}
+        <Route path='/myorder/verify' element={<VerifyPaymentPage />}/>
         <Route path='/cart' element=
         {
           <PrivateRoute>
             <Cart />
           </PrivateRoute>
         }
-        />
+        />MyOrderPage
+        <Route path='/checkout' element={<PrivateRoute><CheckoutPage /></PrivateRoute>}/>
+        <Route path='/myorder' element={<PrivateRoute><MyOrderPage /></PrivateRoute>}/>
+
 
    </Routes>
   )
